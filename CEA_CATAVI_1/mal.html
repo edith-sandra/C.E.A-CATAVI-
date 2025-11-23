@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C.E.A CATAVI - Educación Alternativa</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"> 
+  <style>
+    /* --- 1. RESET Y BASE --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      /* Fondo negro */
+      background-color: #000000; 
+      color: #e0e0e0;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* --- 2. ESCENA 3D (FONDO INTERACTIVO) --- */
+    #cont3d {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1; /* Al fondo */
+      outline: none;
+    }
+
+    /* --- 3. CAPA DE CONTENIDO (ENCIMA DEL 3D) --- */
+    .content-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2; /* Encima del 3D */
+      display: flex;
+      align-items: center; /* Centrado vertical */
+      /* Degradado ajustado para el nuevo fondo azul claro del 3D: va de negro a transparente */
+      background: linear-gradient(90deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.7) 40%, rgba(0,0,0,0) 100%);
+      pointer-events: none; /* PERMITE CLICAR EL 3D A TRAVÉS DE LOS HUECOS */
+    }
+
+    .content-area {
+      width: 45%; /* Ancho del área de texto */
+      padding-left: 80px;
+      padding-right: 20px;
+      pointer-events: auto; /* HABILITA CLICS EN TEXTO Y BOTONES */
+    }
+
+    /* --- 4. MENÚ SUPERIOR (SOLO TEXTO) --- */
+    #main-menu {
+      position: fixed;
+      top: 30px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: center; /* Centrado horizontal */
+      align-items: center;
+      gap: 40px;
+      z-index: 100; /* Muy por encima */
+      pointer-events: auto;
+    }
+
+    .logo-menu {
+      position: absolute; /* Logo a la izquierda independiente */
+      left: 80px;
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #4a90e2;
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px rgba(74,144,226,0.5);
+    }
+
+    #main-menu ul {
+      list-style: none;
+      display: flex;
+      gap: 30px;
+    }
+
+    #main-menu ul li a {
+      color: #cccccc;
+      text-decoration: none;
+      font-size: 1em;
+      font-weight: 500;
+      transition: color 0.3s ease, text-shadow 0.3s ease;
+    }
+
+    #main-menu ul li a:hover, #main-menu ul li a.active {
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(255,255,255,0.6);
+    }
+
+    /* --- 5. ESTILOS DEL TEXTO --- */
+    .hero-subtitle {
+      font-size: 0.95em;
+      color: #4a90e2;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: 3.8em;
+      line-height: 1.05;
+      margin-bottom: 25px;
+      color: #ffffff;
+    }
+    h1 strong {
+      color: transparent;
+      -webkit-text-stroke: 1px #ffffff;
+    }
+
+    .description {
+      font-size: 1.1em;
+      line-height: 1.6;
+      color: #b0b0b0;
+      margin-bottom: 40px;
+      max-width: 500px;
+      border-left: 3px solid #4a90e2;
+      padding-left: 20px;
+    }
+
+ /* --- CAMBIOS EN LA SECCIÓN DE ESTILOS --- */
+/* ... (Sección de Botones original) ... */
+
+/* Botones */
+.buttons-container {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 60px;
+}
+
+.btn {
+  padding: 14px 30px;
+  border-radius: 50px;
+  font-size: 1em;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s ease;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background-color: #4a90e2;
+  color: white;
+  box-shadow: 0 4px 15px rgba(74, 144, 226, 0.4);
+}
+.btn-primary:hover {
+  background-color: #357bd8;
+  transform: scale(1.05);
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 2px solid rgba(255,255,255,0.2);
+  color: #ffffff;
+}
+.btn-secondary:hover {
+  border-color: #ffffff;
+  background: rgba(255,255,255,0.1);
+}
+
+/* Nuevo Estilo para el tercer botón (Navegar) */
+.btn-tertiary {
+  border: 2px solid #4a90e2; /* Borde con el color primario */
+  color: #4a90e2; /* Color de texto con el color primario */
+}
+
+.btn-tertiary:hover {
+  background: rgba(74, 144, 226, 0.1); /* Fondo muy ligero al pasar el ratón */
+  color: #ffffff; /* Color de texto blanco al pasar el ratón */
+}
+
+/* ... (El resto del CSS se mantiene igual) ... */
+    /* Estadísticas Minimalistas */
+    .stats-row {
+      display: flex;
+      gap: 50px;
+    }
+
+    .stat-number {
+      font-size: 2em;
+      font-weight: bold;
+      color: #ffffff;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.85em;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 5px;
+      display: block;
+    }
+
+    /* --- RESPONSIVE --- */
+    @media (max-width: 900px) {
+      body { overflow-y: auto; overflow-x: hidden; height: auto; }
+      #cont3d { position: fixed; z-index: 0; }
+      .content-overlay { 
+        position: relative; 
+        height: auto; 
+        background: rgba(0,0,0,0.7);
+        padding-top: 100px;
+        padding-bottom: 50px;
+      }
+      .content-area { width: 100%; padding: 0 30px; text-align: center; }
+      
+      #main-menu { 
+        flex-direction: column; 
+        background: #000; 
+        padding: 20px 0; 
+        top: 0;
+      }
+      .logo-menu { position: relative; left: 0; margin-bottom: 15px; }
+      #main-menu ul { gap: 15px; flex-wrap: wrap; justify-content: center; }
+      
+      .description { margin: 0 auto 40px auto; border: none; padding: 0; }
+      .buttons-container { justify-content: center; }
+      .stats-row { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav id="main-menu">
+    <div class="logo-menu">C.E.A CATAVI</div>
+  </nav>
+
+  <div class="content-overlay">
+    <div class="content-area">
+      <p class="hero-subtitle">Llallagua, Bolivia</p>
+      <h1>
+        EDUCACIÓN <br>
+        <strong>ALTERNATIVA</strong>
+      </h1>
+      
+      <p class="description">
+        Formamos estudiantes integrales promoviendo valores, ciencia y tecnología. 
+        Somos el futuro técnico y humanístico de nuestra comunidad.
+      </p>
+
+      <div class="buttons-container">
+        <button class="btn btn-primary">Postula 2025</button>
+        <button class="btn btn-secondary">Ver Oferta</button>
+        <a href="ejemplo.html" class="btn btn-secondary btn-tertiary">Navegar</a>
+      </div>
+
+      
+
+      <div class="stats-row">
+        <div class="stat-item">
+          <span class="stat-number">200+</span>
+          <span class="stat-label">Estudiantes</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">30</span>
+          <span class="stat-label">Docentes</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">3</span>
+          <span class="stat-label">Niveles</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cont3d"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FontLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/TextGeometry.js"></script>
+
+  <script>
+    // --- CÓDIGO THREE.JS DEL MODELO REEMPLAZADO ---
+    const cont3d = document.getElementById('cont3d');
+    const scene = new THREE.Scene();
+    // Color de fondo del 3D del modelo nuevo: azul claro/cielo
+    scene.background = new THREE.Color(0xbfd1e5); 
+    
+    const camera = new THREE.PerspectiveCamera(60, cont3d.clientWidth / cont3d.clientHeight, 0.1, 1000);
+    
+    // AJUSTE CLAVE: Movemos la cámara aún más a la izquierda para que la escena 3D se vea más a la DERECHA
+    camera.position.set(-20, 10, 25); // Posición ajustada para mostrar la escena a la derecha
+    
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(cont3d.clientWidth, cont3d.clientHeight);
+    renderer.shadowMap.enabled = true;
+    cont3d.appendChild(renderer.domElement);
+    
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(12.5, 4, 0); // El centro de la escena sigue en 12.5
+    
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambientLight);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    dirLight.position.set(20, 30, 20);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+    
+    // *** SUELO ELIMINADO ***
+    
+    function crearVentana() {
+      const grupo = new THREE.Group();
+      const vidrio = new THREE.Mesh(
+        new THREE.BoxGeometry(1, 1.5, 0.05),
+        new THREE.MeshStandardMaterial({ color: 0x3399ff, transparent: true, opacity: 0.7 })
+      );
+      grupo.add(vidrio);
+      const lineaV1 = new THREE.Mesh(
+        new THREE.BoxGeometry(0.04, 1.5, 0.06),
+        new THREE.MeshStandardMaterial({ color: 0xe0e0e0 })
+      );
+      lineaV1.position.x = -0.25;
+      grupo.add(lineaV1);
+      const lineaV2 = new THREE.Mesh(
+        new THREE.BoxGeometry(0.04, 1.5, 0.06),
+        new THREE.MeshStandardMaterial({ color: 0xe0e0e0 })
+      );
+      lineaV2.position.x = 0.25;
+      grupo.add(lineaV2);
+      const lineaH = new THREE.Mesh(
+        new THREE.BoxGeometry(1, 0.04, 0.06),
+        new THREE.MeshStandardMaterial({ color: 0xe0e0e0 })
+      );
+      lineaH.position.y = 0.3;
+      grupo.add(lineaH);
+      const alfeizar = new THREE.Mesh(
+        new THREE.BoxGeometry(1.2, 0.15, 0.25),
+        new THREE.MeshStandardMaterial({ color: 0x999999 })
+      );
+      alfeizar.position.y = -0.75;
+      alfeizar.position.z = 0.05;
+      grupo.add(alfeizar);
+      return grupo;
+    }
+    
+    function crearEdificio() {
+      const grupo = new THREE.Group();
+      const pisos = 3;
+      const ancho = 6;
+      const altoPiso = 3;
+      const fondo = 6;
+      const cuerpo = new THREE.Mesh(
+        new THREE.BoxGeometry(ancho, pisos * altoPiso, fondo),
+        new THREE.MeshStandardMaterial({ color: 0xffe066 })
+      );
+      cuerpo.position.y = (pisos * altoPiso) / 2;
+      cuerpo.castShadow = true;
+      grupo.add(cuerpo);
+      const ventanaX = [-1.5, 1.5];
+      const ventanaY = [1.5, 4.5, 7.5];
+      for (let i = 0; i < pisos; i++) {
+        ventanaX.forEach(x => {
+          const ventana = crearVentana();
+          ventana.position.set(x, ventanaY[i], fondo / 2 + 0.06);
+          grupo.add(ventana);
+        });
+      }
+      const alturaFranja12 = ventanaY[1] - 0.75 - (ventanaY[0] + 0.75);
+      const posYFranja12 = ventanaY[0] + 0.75 + alturaFranja12 / 2;
+      const alturaFranja23 = ventanaY[2] - 0.75 - (ventanaY[1] + 0.75);
+      const posYFranja23 = ventanaY[1] + 0.75 + alturaFranja23 / 2;
+      ventanaX.forEach(x => {
+        const franja1 = new THREE.Mesh(
+          new THREE.BoxGeometry(1, alturaFranja12, 0.08),
+          new THREE.MeshStandardMaterial({ color: 0xffffff })
+        );
+        franja1.position.set(x, posYFranja12, fondo / 2 + 0.07);
+        grupo.add(franja1);
+        const franja2 = new THREE.Mesh(
+          new THREE.BoxGeometry(1, alturaFranja23, 0.08),
+          new THREE.MeshStandardMaterial({ color: 0xffffff })
+        );
+        franja2.position.set(x, posYFranja23, fondo / 2 + 0.07);
+        grupo.add(franja2);
+      });
+      const cornisa = new THREE.Mesh(
+        new THREE.BoxGeometry(ancho + 0.5, 0.4, fondo + 0.5),
+        new THREE.MeshStandardMaterial({ color: 0xcccccc })
+      );
+      cornisa.position.y = pisos * altoPiso + 0.2;
+      grupo.add(cornisa);
+      const techo = new THREE.Mesh(
+        new THREE.ConeGeometry(4.5, 3, 4),
+        new THREE.MeshStandardMaterial({ color: 0x808080 })
+      );
+      techo.rotation.y = Math.PI / 4;
+      techo.position.y = pisos * altoPiso + 1.5;
+      techo.castShadow = true;
+      grupo.add(techo);
+      return grupo;
+    }
+    
+    function crearGraderias() {
+      const grupo = new THREE.Group();
+      const numGradas = 3;
+      const anchoGrada = 8;
+      const profundidadGrada = 1.2;
+      const alturaGrada = 0.4;
+      const zCercaMuro = 1;
+      for (let i = 0; i < numGradas; i++) {
+        const grada = new THREE.Mesh(
+          new THREE.BoxGeometry(anchoGrada, alturaGrada, profundidadGrada),
+          new THREE.MeshStandardMaterial({ color: 0xa0a0a0 })
+        );
+        grada.position.set(0, i * alturaGrada + alturaGrada / 2, -i * profundidadGrada + zCercaMuro);
+        grada.castShadow = true;
+        grada.receiveShadow = true;
+        grupo.add(grada);
+      }
+      return grupo;
+    }
+    
+    function crearMuroCortina() {
+      const grupo = new THREE.Group();
+      const filas = 5, columnas = 6;
+      const tamañoCuadro = 1.5, grosorMarco = 0.08;
+      const anchoTotal = columnas * tamañoCuadro;
+      const altoTotal = filas * tamañoCuadro;
+      const marcoMaterial = new THREE.MeshStandardMaterial({ color: 0x404040 });
+      for (let i = 0; i <= columnas; i++) {
+        const marcoV = new THREE.Mesh(new THREE.BoxGeometry(grosorMarco, altoTotal, grosorMarco), marcoMaterial);
+        marcoV.position.set(i * tamañoCuadro - anchoTotal / 2, altoTotal / 2, 0);
+        grupo.add(marcoV);
+      }
+      for (let i = 0; i <= filas; i++) {
+        const marcoH = new THREE.Mesh(new THREE.BoxGeometry(anchoTotal, grosorMarco, grosorMarco), marcoMaterial);
+        marcoH.position.set(0, i * tamañoCuadro, 0);
+        grupo.add(marcoH);
+      }
+      const vidrioMaterial = new THREE.MeshStandardMaterial({
+        color: 0x8B4513, transparent: true, opacity: 0.6, metalness: 0.3, roughness: 0.2
+      });
+      for (let fila = 0; fila < filas; fila++) {
+        for (let col = 0; col < columnas; col++) {
+          const vidrio = new THREE.Mesh(
+            new THREE.BoxGeometry(tamañoCuadro - 0.1, tamañoCuadro - 0.1, 0.05),
+            vidrioMaterial
+          );
+          vidrio.position.set(
+            col * tamañoCuadro - anchoTotal / 2 + tamañoCuadro / 2,
+            fila * tamañoCuadro + tamañoCuadro / 2,
+            0
+          );
+          grupo.add(vidrio);
+        }
+      }
+      return grupo;
+    }
+    
+    // EDIFICIO 1
+    const edificio1 = crearEdificio();
+    edificio1.position.set(0, 0, 0);
+    scene.add(edificio1);
+    // GRADERÍAS
+    const graderias = crearGraderias();
+    graderias.position.set(7, 0, 0);
+    scene.add(graderias);
+    // MURO CORTINA
+    const muroCortina = crearMuroCortina();
+    muroCortina.position.set(7, 0, 2);
+    muroCortina.rotation.y = Math.PI;
+    scene.add(muroCortina);
+    // EDIFICIO 2
+    const edificio2 = crearEdificio();
+    edificio2.position.set(12.5, 0, 0);
+    scene.add(edificio2);
+    // EDIFICIO 3
+    const edificio3 = crearEdificio();
+    edificio3.position.set(6.3, 0, -3);
+    scene.add(edificio3);
+    // EDIFICIO 4
+    const edificio4 = crearEdificio();
+    edificio4.position.set(18.6, 0, -3);
+    scene.add(edificio4);
+    // EDIFICIO 5
+    const edificio5 = crearEdificio();
+    edificio5.position.set(24.7, 0, 0);
+    scene.add(edificio5);
+    
+    // TEXTO 3D "C.E.A CATAVI"
+    const loader = new THREE.FontLoader();
+    loader.load('https://threejs.org/examples/fonts/helvetiker_regular.typeface.json', function (font) {
+      const textGeometry = new THREE.TextGeometry('C.E.A CATAVI', {
+        font: font,
+        size: 0.55,
+        height: 0.25,
+        curveSegments: 12,
+        bevelEnabled: true,
+        bevelThickness: 0.04,
+        bevelSize: 0.02,
+        bevelSegments: 3
+      });
+      const textMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        metalness: 1,
+        roughness: 0.05
+      });
+      const texto3D = new THREE.Mesh(textGeometry, textMaterial);
+      texto3D.castShadow = true;
+      texto3D.position.set(10.2, 5.8, 3.3);
+      texto3D.rotation.y = 0;
+      scene.add(texto3D);
+    });
+    
+    // *** ESFERA ANIMADA ELIMINADA ***
+    
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+    
+    window.addEventListener('resize', () => {
+      camera.aspect = cont3d.clientWidth / cont3d.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(cont3d.clientWidth, cont3d.clientHeight);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C.E.A CATAVI - Aula 3D Detallada & Contenido</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        /* --------------------------------- */
+        /* ESTILOS GENERALES Y LAYOUT BASE */
+        /* --------------------------------- */
+        :root {
+            --green: #4091aa;
+            --ink: #0f172a;
+            --muted: #475569;
+            --card-bg: rgba(55, 56, 59, 0.9); 
+            --text-color: #f9f9f9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Inter, Arial, sans-serif;
+            color: var(--ink);
+            overflow-x: hidden; 
+            background: #FFE066; 
+        }
+
+        /* --------------------------------- */
+        /* CONTENEDOR 3D (FONDO FIJO) */
+        /* --------------------------------- */
+        #container3d {
+            position: fixed; 
+            width: 100vw;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            z-index: 1; 
+        }
+
+        /* Ocultar elementos de texto flotante 3D del código original */
+        .text-overlay, .sphere-point {
+            display: none;
+        }
+
+        /* --------------------------------- */
+        /* MENÚ SIMPLE Y CENTRADO */
+        /* --------------------------------- */
+        #simple-menu {
+            position: fixed; /* Fijo para flotar sobre el 3D */
+            top: 30px;
+            left: 0;
+            width: 100%;
+            z-index: 100; /* Alto z-index para estar encima de todo */
+            text-align: center; /* Centrar el contenido de la navegación */
+        }
+
+        #simple-menu nav {
+            display: inline-flex; /* Para que el menú se centre como bloque */
+            gap: 2.5rem; /* Espaciado entre enlaces */
+        }
+
+        #simple-menu nav a {
+            color: #fff; 
+            font-weight: 500;
+            text-decoration: none;
+            font-size: 1.05rem;
+            padding: 0.5rem;
+            transition: color 0.3s ease, text-shadow 0.3s ease;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+        }
+
+        #simple-menu nav a:hover,
+        #simple-menu nav a.active {
+            color: #FFD700; /* Color de acento al pasar o estar activo */
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+        }
+        
+        /* --------------------------------- */
+        /* CONTENEDOR PRINCIPAL Y SLIDER */
+        /* --------------------------------- */
+        #main-content-wrapper {
+            position: relative;
+            z-index: 10; 
+            min-height: 100vh;
+            padding-top: 80px; /* Espacio para el menú fijo superior */
+            background: rgba(0, 0, 0, 0.25); 
+        }
+        
+        .container {
+            width: min(1100px, 92%);
+            margin-inline: auto;
+        }
+
+        /* Estilos del Carrusel de Secciones */
+        #content-slider {
+            position: relative;
+            /* Altura ajustada: 100vh - (espacio superior/padding-top) */
+            height: calc(100vh - 80px); 
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1.5s ease-in-out; 
+            display: flex; 
+            justify-content: center;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* --------------------------------- */
+        /* ESTILOS DEL CONTENIDO (Card) */
+        /* --------------------------------- */
+        section {
+            width: 100%;
+            max-height: 100%; 
+            overflow-y: auto;
+            color: var(--text-color);
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+        }
+
+        .section-title {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            color: white;
+            padding-top: 1rem;
+        }
+
+        .kicker {
+            font-size: 1.5rem;
+            max-width: 800px;
+            margin: 0 auto 2rem auto;
+            text-align: center;
+            color: white;
+        }
+        
+        .grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+            align-items: stretch;
+            padding: 0 1rem 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            flex: 1 1 250px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        .card i {
+            color: #fff;
+            margin-bottom: 1rem;
+        }
+        .card h1, .card h4 {
+            color: #FFD700; 
+            margin-bottom: 0.5rem;
+            text-shadow: none;
+        }
+        .card p {
+            color: #f9f9f9;
+            text-shadow: none;
+        }
+        
+        /* Adaptaciones para Contacto (Mejoradas) */
+        #contacto .card {
+            text-align: left;
+            flex: 1 1 300px;
+        }
+        #contacto .contact-list {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 1rem;
+        }
+        #contacto .contact-list li {
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+        }
+        #contacto .contact-list i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+            color: #FFD700; /* Color de acento */
+        }
+        .btn.ghost {
+            background: transparent;
+            color: #FFD700; /* Texto del botón */
+            border: 2px solid #FFD700; 
+            padding: 0.8rem 1.5rem;
+            border-radius: .5rem;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        .btn.ghost:hover {
+            background: #FFD700;
+            color: var(--ink);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .section-title {
+                font-size: 2.5rem;
+            }
+            .kicker {
+                font-size: 1.2rem;
+            }
+            #simple-menu {
+                top: 15px; /* Ajuste para móviles */
+            }
+            #simple-menu nav {
+                flex-wrap: wrap;
+                gap: 0.5rem 1.5rem;
+                justify-content: center;
+            }
+            #main-content-wrapper {
+                 padding-top: 120px; /* Más espacio arriba para el menú envuelto */
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <div id="container3d"></div>
+
+    <div id="simple-menu">
+        <nav>
+            <a href="mal.html">Inicio</a> 
+            <a href="#institucion" data-index="0" class="active">Institución</a>
+            <a href="#oferta" data-index="1">Oferta</a>
+            <a href="#noticias" data-index="2">Noticias</a>
+            <a href="#galeria" data-index="3">Galería</a>
+            <a href="#contacto" data-index="4">Contacto</a>
+        </nav>
+    </div>
+
+    <div id="main-content-wrapper">
+        <div id="content-slider">
+            
+            <section id="institucion" class="slide active">
+                <div class="container">
+                    <h3 class="section-title">Nuestra institución</h3>
+                    <p class="kicker">Comprometidos con una educación inclusiva, intercultural y comunitaria.</p>
+                    <div class="grid cols-3">
+                        <article class="card">
+                            <i class="fa-solid fa-bullseye fa-3x" style="color:#2baeb8;"></i>
+                            <h1>Misión</h1>
+                            <p style="text-align: justify;"> Brindar una formación humanística y técnico-tecnológica que desarrolle competencias para la vida, con identidad cultural y respeto. </p>
+                        </article>
+                        <article class="card">
+                            <i class="fa-solid fa-eye fa-3x" style="color:#3c22b1;"></i>
+                            <h1>Visión</h1>
+                            <p style="text-align: justify;"> Ser una institución referente en Potosí-Llallagua por su excelencia académica, innovación y participación activa en la comunidad. </p>
+                        </article>
+                        <article class="card">
+                            <i class="fa-solid fa-handshake fa-3x" style="color:#d8e783;"></i>
+                            <h1>Valores</h1>
+                            <p style="text-align: justify;"> Responsabilidad, Respeto, Inclusión y Excelencia Académica. Trabajamos para el desarrollo comunitario. </p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section id="oferta" class="slide">
+                <div class="container">
+                    <h3 class="section-title">Oferta Académica</h3>
+                    <p class="kicker">Formación Técnica y Humanística para un futuro mejor.</p>
+                    <div class="grid cols-3">
+                        <article class="card">
+                            <i class="fa-solid fa-book-open-reader fa-3x" style="color:#3c22b1;"></i>
+                            <h1>Educación Primaria</h1>
+                            <p>Aprendizajes elementales y avanzados de 1ro. a 6to. de primaria.</p>
+                              <p>Inscribete a partir de los 15 años adelante.</p>
+                        </article>
+                        <article class="card">
+                            <i class="fa-solid fa-computer fa-3x" style="color:#2baeb8;"></i>
+                            <h1>Educación Secundaria</h1>
+                            <p>- Aprendizajes aplicados de 1ro. a 2do.</p>
+                              <p>- Aprendizajes complementarios de 3ro. a 4to.</p>
+                                <p>- Aprendizajes especializados de 5to. a 6to.</p>
+                                  <p>Tres años de estudio, a partir de los 18 años adelante.</p>
+                        </article>
+                        <article class="card">
+                            <i class="fa-solid fa-screwdriver-wrench fa-3x" style="color:#FFC1CC;"></i>
+                            <h1>Formación  - Tecnica</h1>
+                            <p>- Gastronomia.</p>
+                            <p>- Sastreria.</p>
+                            <p>- Electricidad Industrial</p>
+                            <p>- Mecanica Automotriz.</p>
+                            <p>- Electricidad</p>
+                            <p>Tres años de formacion tecnica.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section id="noticias" class="slide">
+                <div class="container">
+                    <h3 class="section-title">Noticias</h3>
+                    <p class="kicker">Actualidad de nuestra comunidad educativa</p>
+                    <div class="grid cols-3">
+                        <article class="card">
+                            <img src="imagenes/feria.jfif" alt="Clases Prácticas" style="width:200px; height:150px;">
+                            <h4>Feria Tecnica 2025</h4>
+                            <p>Estudiantes de formación técnica presentan proyectos de robótica educativa y energías alternativas.</p>
+                        </article>
+                        <article class="card">
+                               <img src="imagenes/desfile.jpg" alt="Clases Prácticas" style="width:200px; height:150px;">
+                            <h4>Desfile 6 de Agosto</h4>
+                            <p>Participamos del homenaje a la independencia con bandas estudiantiles y estandartes.</p>
+                        </article>
+                        <article class="card">
+                               <img src="imagenes/cea.jfif" alt="Clases Prácticas" style="width:200px; height:150px;">
+                            <h4>Aniversario ¡54 años!</h4>
+                            <p>Un año mas de vida institucional, cumpliendo con la enzeñanza educacional.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="galeria" class="slide">
+                <div class="container">
+                    <h3 class="section-title">Galería</h3>
+                    <p class="kicker">Momentos destacados de nuestras actividades.</p>
+                    <div class="grid cols-3">
+                        <article class="card">
+                              <img src="imagenes/aulas.jpeg" alt="Clases Prácticas" style="width:200px; height:150px;">
+                            <h1>Clases Prácticas</h1>
+                        </article>
+                        <article class="card">
+                             <img src="imagenes/foto.jpg" alt="Clases Prácticas" style="width:200px; height:150px;">
+                            <h1>Acto Graduación</h1>
+                        </article>
+                        <article class="card">
+                             <img src="imagenes/deportes.jfif" alt="Clases Prácticas" style="width:200px; height:150px;">
+                            <h1>Jornada Deportiva</h1>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section id="contacto" class="slide">
+                <div class="container">
+                    <h3 class="section-title">Contacto</h3>
+                    <p class="kicker">Estamos listos para ayudarte con tu proceso de admisión.</p>
+                    <div class="grid cols-2">
+                        <div class="card">
+                            <h4><i class="fa-solid fa-address-card"></i> Información de Contacto</h4>
+                            <ul class="contact-list">
+                                <li><i class="fa-solid fa-location-dot"></i> <strong>Dirección: </strong> Calle Walter Mercado - Llallagua, Potosí.</li>
+                                <li><i class="fa-solid fa-phone"></i> <strong>Teléfono:</strong> +591 74-14-18-88</li>
+                                <li><i class="fa-solid fa-envelope"></i> <strong>Email:</strong> contacto@ceaCatavi.edu.bo</li>
+                            </ul>
+                            <a href="https://wa.me/59174141899" target="_blank" rel="noreferrer" class="btn ghost">
+                                <i class="fa-brands fa-whatsapp"></i> Contáctanos por WhatsApp
+                            </a>
+                        </div>
+                        <div class="card">
+                            <h4><i class="fa-solid fa-map-location-dot"></i> Ubicación (Sede Central)</h4>
+                            <div style="aspect-ratio:16/9;border:1px solid #e2e8f0;border-radius:.6rem;overflow:hidden">
+                               <iframe 
+    width="100%" 
+    height="400" 
+    frameborder="0" 
+    scrolling="no" 
+    src="https://www.openstreetmap.org/export/embed.html?bbox=-66.58972799777986%2C-18.420855146886293%2C-66.58767342567445%2C-18.41945042509967&layer=mapnik&marker=-18.4202386%2C-66.588644" 
+    style="border:1px solid black;">
+</iframe>
+<br/>
+<small>
+    <a href="https://www.openstreetmap.org/?mlat=-18.4202386&mlon=-66.588644&zoom=19" target="_blank">
+        Ver el mapa más grande
+    </a>
+</small>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FontLoader.js"></script>
+    <script>
+        // LÓGICA DEL AULA 3D (CONTROLADA POR SECCIÓN)
+        const container = document.getElementById('container3d');
+        const scene = new THREE.Scene();
+        
+        // 1. Agrupador de la escena para rotar todos los objetos juntos
+        const classroomGroup = new THREE.Group();
+        scene.add(classroomGroup);
+
+        // Dimensiones del aula
+        const roomWidth = 20;
+        const roomDepth = 20;
+        const roomHeight = 8;
+        
+        // Colores base
+        const wallColor = 0x778899; 
+        const ceilingColor = 0xF0F0F0; 
+        const woodColor = 0x8B4513; 
+        const metalColor = 0x606060; 
+
+        // ---------------------------------
+        // CÁMARA, RENDERIZADOR Y CONTROLES
+        // ---------------------------------
+
+        const camera = new THREE.PerspectiveCamera(
+            75,
+            container.clientWidth / container.clientHeight,
+            0.1,
+            1000
+        );
+        camera.position.set(0, roomHeight * 0.5, roomDepth * 0.5 - 2); 
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.setClearColor(0x87CEEB); 
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.target.set(0, roomHeight / 2, 0); 
+        
+        controls.enableRotate = true; 
+        controls.enableZoom = false; 
+        controls.minPolarAngle = Math.PI * 0.3; 
+        controls.maxPolarAngle = Math.PI * 0.6;
+        controls.minAzimuthAngle = -Math.PI * 0.4; 
+        controls.maxAzimuthAngle = Math.PI * 0.4;
+        controls.minDistance = 3; 
+        controls.maxDistance = 10;
+
+        // ---------------------------------
+        // LUCES Y MEJORAS DE ILUMINACIÓN
+        // ---------------------------------
+        
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+        scene.add(ambientLight);
+
+        const directionalLight = new THREE.DirectionalLight(0xfff0c0, 1.2); 
+        directionalLight.position.set(roomWidth / 2 - 2, roomHeight, roomDepth / 2 - 2); 
+        directionalLight.castShadow = true;
+        directionalLight.shadow.mapSize.width = 4096;
+        directionalLight.shadow.mapSize.height = 4096;
+        directionalLight.shadow.camera.left = -roomWidth / 2 - 5;
+        directionalLight.shadow.camera.right = roomWidth / 2 + 5;
+        directionalLight.shadow.camera.top = roomHeight + 5;
+        directionalLight.shadow.camera.bottom = -5;
+        directionalLight.shadow.camera.near = 0.1;
+        directionalLight.shadow.camera.far = 30;
+        scene.add(directionalLight);
+        
+        const fillLight = new THREE.DirectionalLight(0xc0c0ff, 0.5);
+        fillLight.position.set(-roomWidth / 2, roomHeight / 2, -roomDepth / 2);
+        scene.add(fillLight);
+        
+        // Luces de Techo (FLUORESCENTES)
+        const lightMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.5 });
+        const lightGeom = new THREE.BoxGeometry(4, 0.1, 0.8);
+
+        for (const xPos of [-5, 5]) {
+            const ceilingLight = new THREE.Mesh(lightGeom, lightMaterial);
+            ceilingLight.position.set(xPos, roomHeight - 0.1, 0);
+            ceilingLight.rotation.y = Math.PI/2;
+            classroomGroup.add(ceilingLight);
+            
+            const spotLight = new THREE.SpotLight(0xffffff, 0.6);
+            spotLight.position.set(xPos, roomHeight - 0.5, 0);
+            spotLight.target.position.set(xPos, 0, 0);
+            spotLight.angle = Math.PI / 4; 
+            spotLight.penumbra = 0.5;
+            spotLight.decay = 2;
+            spotLight.distance = 15;
+            scene.add(spotLight);
+            scene.add(spotLight.target);
+        }
+
+        // ---------------------------------
+        // AMBIENTE: PISO, PAREDES, TECHO
+        // ---------------------------------
+
+        const textureLoader = new THREE.TextureLoader();
+
+        // Piso
+        const woodFloorTexture = textureLoader.load('https://threejs.org/examples/textures/hardwood2_diffuse.jpg');
+        woodFloorTexture.wrapS = THREE.RepeatWrapping;
+        woodFloorTexture.wrapT = THREE.RepeatWrapping;
+        woodFloorTexture.repeat.set(roomWidth / 2, roomDepth / 2); 
+        woodFloorTexture.encoding = THREE.sRGBEncoding;
+        const pisoMaterial = new THREE.MeshStandardMaterial({ map: woodFloorTexture, roughness: 0.8, metalness: 0.1 });
+        const piso = new THREE.Mesh(new THREE.PlaneGeometry(roomWidth, roomDepth), pisoMaterial);
+        piso.rotation.x = -Math.PI / 2;
+        piso.position.y = 0;
+        piso.receiveShadow = true;
+        classroomGroup.add(piso);
+
+        // Paredes
+        const wallMaterial = new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.7, metalness: 0.05, side: THREE.DoubleSide });
+
+        const wallConfig = [
+            { geo: new THREE.BoxGeometry(roomWidth, roomHeight, 0.2), pos: [0, roomHeight / 2, -roomDepth / 2] }, 
+            { geo: new THREE.BoxGeometry(roomWidth, roomHeight, 0.2), pos: [0, roomHeight / 2, roomDepth / 2] },  
+            { geo: new THREE.BoxGeometry(0.2, roomHeight, roomDepth), pos: [roomWidth / 2, roomHeight / 2, 0] }, 
+            { geo: new THREE.BoxGeometry(0.2, roomHeight, roomDepth), pos: [-roomWidth / 2, roomHeight / 2, 0] } 
+        ];
+
+        wallConfig.forEach(config => {
+            const wall = new THREE.Mesh(config.geo, wallMaterial);
+            wall.position.set(config.pos[0], config.pos[1], config.pos[2]);
+            classroomGroup.add(wall);
+        });
+
+        // Techo
+        const ceilingMaterial = new THREE.MeshStandardMaterial({ color: ceilingColor, roughness: 0.3, metalness: 0.01, side: THREE.DoubleSide });
+        const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(roomWidth, roomDepth), ceilingMaterial);
+        ceiling.rotation.x = Math.PI / 2;
+        ceiling.position.y = roomHeight;
+        ceiling.receiveShadow = true;
+        classroomGroup.add(ceiling);
+
+        // ---------------------------------
+        // MOBILIARIO DETALLADO
+        // ---------------------------------
+
+        // --- Pizarras (con tamaño de texto dinámico y CustomTextSize) ---
+        function crearPizarra(ancho, alto, texto, colorTexto, posicion, tipo = 'blanca', customTextSize = null) {
+            const grupo = new THREE.Group();
+            
+            let pizarraMaterial;
+            let marcoColor;
+            let textColor;
+            
+            if (tipo === 'blanca') {
+                pizarraMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0.05 });
+                marcoColor = 0x5a5a5a; 
+                textColor = colorTexto || 0x1a5490; 
+            } else { 
+                pizarraMaterial = new THREE.MeshStandardMaterial({ color: 0x334756, roughness: 0.7, metalness: 0.05 }); 
+                marcoColor = woodColor; 
+                textColor = colorTexto || 0xe0e0e0; 
+            }
+
+            const superficiePizarra = new THREE.Mesh(new THREE.BoxGeometry(ancho, alto, 0.05), pizarraMaterial);
+            superficiePizarra.position.z = 0.025;
+            grupo.add(superficiePizarra);
+
+            const grosorMarco = 0.08;
+            const marcoMat = new THREE.MeshStandardMaterial({ color: marcoColor });
+            
+            const marcoH = new THREE.Mesh(new THREE.BoxGeometry(ancho + grosorMarco * 2, grosorMarco, 0.08), marcoMat);
+            marcoH.position.set(0, alto / 2 + grosorMarco / 2, 0.04);
+            grupo.add(marcoH.clone());
+            marcoH.position.set(0, -alto / 2 - grosorMarco / 2, 0.04);
+            grupo.add(marcoH);
+
+            const marcoV = new THREE.Mesh(new THREE.BoxGeometry(grosorMarco, alto, 0.08), marcoMat);
+            marcoV.position.set(ancho / 2 + grosorMarco / 2, 0, 0.04);
+            grupo.add(marcoV.clone());
+            marcoV.position.set(-ancho / 2 - grosorMarco / 2, 0, 0.04);
+            grupo.add(marcoV);
+            
+            // Bandeja para tiza/marcadores
+            const bandeja = new THREE.Mesh(new THREE.BoxGeometry(ancho + grosorMarco * 2, 0.1, 0.2), marcoMat);
+            bandeja.position.set(0, -alto / 2 - grosorMarco, 0.1); 
+            grupo.add(bandeja);
+
+            // Ajuste de tamaño de texto: usa customTextSize si se proporciona, sino calcula (para pizarra grande)
+            const calculatedSize = ancho > 5 ? ancho * 0.06 : ancho * 0.08; 
+            const textSize = customTextSize !== null ? customTextSize : calculatedSize; 
+
+            // Texto en la pizarra
+            const loaderTexto = new THREE.FontLoader();
+            loaderTexto.load('https://threejs.org/examples/fonts/helvetiker_bold.typeface.json', function (font) {
+                const textoPizarraGeometry = new THREE.TextGeometry(texto, {
+                    font: font,
+                    size: textSize, 
+                    height: 0.01,
+                    curveSegments: 12,
+                    bevelEnabled: true,
+                    bevelThickness: 0.005,
+                    bevelSize: 0.003,
+                    bevelSegments: 2
+                });
+
+                textoPizarraGeometry.center();
+
+                const textoPizarraMaterial = new THREE.MeshStandardMaterial({
+                    color: textColor, metalness: 0.1, roughness: 0.8
+                });
+
+                const textoPizarra = new THREE.Mesh(textoPizarraGeometry, textoPizarraMaterial);
+                textoPizarra.position.set(0, alto * 0.1, 0.08); 
+                textoPizarra.castShadow = true;
+                grupo.add(textoPizarra);
+            });
+
+            grupo.position.set(posicion.x, posicion.y, posicion.z);
+            return grupo;
+        }
+
+        const pizarraPrincipal = crearPizarra(10, 5, '"Nunca es tarde\npara aprender"', 0x1a5490, { x: 0, y: roomHeight / 2 + 0.5, z: -roomDepth / 2 + 0.1 }, 'blanca');
+        classroomGroup.add(pizarraPrincipal); 
+
+        // Pizarra de Horario (0.22)
+        const pizarraHorario = crearPizarra(6, 3.5, 'HORARIO DE CLASES\nLunes: 8:00 - Matematica\nMartes: 9:00 - Literatura\nMierc.: 10:00 - Historia\nJueves: 11:00 - Tecnologia', 0x1a5490, { x: roomWidth / 2 - 0.1, y: roomHeight * 0.7, z: 0 }, 'blanca', 0.22);
+        pizarraHorario.rotation.y = -Math.PI / 2;
+        classroomGroup.add(pizarraHorario);
+
+
+        // --- Pupitres y Sillas --- (Sin cambios)
+        function crearPupitre(colorMadera, colorMetal) {
+            const grupo = new THREE.Group();
+            const woodMaterial = new THREE.MeshStandardMaterial({ color: colorMadera, roughness: 0.6, metalness: 0.1 });
+            const metalMaterial = new THREE.MeshStandardMaterial({ color: colorMetal, metalness: 0.9, roughness: 0.3 });
+            const tableTop = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 0.8), woodMaterial);
+            tableTop.position.y = 0.7;
+            tableTop.castShadow = true;
+            tableTop.receiveShadow = true;
+            grupo.add(tableTop);
+            const legGeometry = new THREE.CylinderGeometry(0.03, 0.03, 0.7, 8);
+            for (const pos of [[0.5, 0.3], [-0.5, 0.3], [0.5, -0.3], [-0.5, -0.3]]) {
+                const leg = new THREE.Mesh(legGeometry, metalMaterial);
+                leg.position.set(pos[0], 0.35, pos[1]);
+                grupo.add(leg);
+            }
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.03, 0.6), woodMaterial);
+            seat.position.set(0, 0.35, -0.6);
+            grupo.add(seat);
+            const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.03), woodMaterial);
+            backrest.position.set(0, 0.7, -0.9);
+            grupo.add(backrest);
+            const chairLegGeometry = new THREE.CylinderGeometry(0.02, 0.02, 0.35, 8);
+            for (const pos of [[0.2, -0.8], [-0.2, -0.8]]) {
+                const chairLeg = new THREE.Mesh(chairLegGeometry, metalMaterial);
+                chairLeg.position.set(pos[0], 0.175, pos[1]);
+                grupo.add(chairLeg);
+            }
+            return grupo;
+        }
+
+        const numRows = 4;
+        const numCols = 4;
+        const startX_pupitres = -roomWidth / 2 + 3.5;
+        const startZ_pupitres = -roomDepth / 2 + 4;
+        const spacingX_pupitres = 3;
+        const spacingZ_pupitres = 3.5;
+
+        for (let i = 0; i < numRows; i++) {
+            for (let j = 0; j < numCols; j++) {
+                const pupitre = crearPupitre(woodColor, metalColor); 
+                pupitre.position.set(
+                    startX_pupitres + j * spacingX_pupitres,
+                    0,
+                    startZ_pupitres + i * spacingZ_pupitres
+                );
+                pupitre.rotation.y = Math.PI; 
+                classroomGroup.add(pupitre);
+            }
+        }
+        
+        // --- Cátedra y Silla -
+        function crearCatedra(colorMadera, colorMetal) {
+            const grupo = new THREE.Group();
+            const woodMat = new THREE.MeshStandardMaterial({ color: colorMadera, roughness: 0.6, metalness: 0.1 });
+            const metalMat = new THREE.MeshStandardMaterial({ color: colorMetal, metalness: 0.9, roughness: 0.3 });
+            
+            const tableTop = new THREE.Mesh(new THREE.BoxGeometry(3, 0.1, 1), woodMat);
+            tableTop.position.y = 0.8;
+            tableTop.castShadow = true;
+            tableTop.receiveShadow = true;
+            grupo.add(tableTop);
+            
+            const legMat = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.7, 0.08), woodMat);
+            legMat.position.set(0, 0.4, 0.4);
+            grupo.add(legMat);
+            
+            const chairGroup = new THREE.Group();
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 0.8), woodMat);
+            seat.position.y = 0.45;
+            chairGroup.add(seat);
+            const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1, 0.05), woodMat);
+            backrest.position.set(0, 0.95, -0.4);
+            chairGroup.add(backrest);
+            const legChairGeometry = new THREE.CylinderGeometry(0.04, 0.04, 0.45, 8);
+            for (const pos of [[0.3, 0.3], [-0.3, 0.3], [0.3, -0.3], [-0.3, -0.3]]) {
+                const leg = new THREE.Mesh(legChairGeometry, metalMat);
+                leg.position.set(pos[0], 0.225, pos[1]);
+                chairGroup.add(leg);
+            }
+            chairGroup.position.set(-1.5, 0, 1.5);
+            chairGroup.rotation.y = Math.PI / 4; 
+            grupo.add(chairGroup);
+
+            // DETALLES ADICIONALES EN LA CÁTEDRA
+            const notebookMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.8 });
+            const notebook = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.1, 0.4), notebookMat);
+            notebook.position.set(1.2, 0.86, -0.3);
+            notebook.rotation.y = Math.PI * 0.1;
+            grupo.add(notebook);
+            
+            const openBookMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
+            const openBook = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.02, 0.8), openBookMat);
+            openBook.position.set(0, 0.85, -0.2);
+            grupo.add(openBook);
+
+            return grupo;
+        }
+        
+        const catedra = crearCatedra(0x5E4839, 0x333333);
+        catedra.position.set(-roomWidth / 2 + 6, 0, -roomDepth / 2 + 2);
+        catedra.rotation.y = Math.PI * 0.1;
+        classroomGroup.add(catedra);
+        
+        // --- Ventana  ---
+        function crearVentana(windowWidth = 6, windowHeight = 4, hasCurtains = true, hasMullions = false) {
+            const grupo = new THREE.Group();
+            const frameColor = 0x708090; 
+            const frameThickness = 0.1;
+            const rodMat = new THREE.MeshStandardMaterial({ color: 0x888888, metalness: 0.8, roughness: 0.3 });
+
+            // 1. Vidrio
+            const glassMaterial = new THREE.MeshPhysicalMaterial({ 
+                color: 0xADD8E6, metalness: 0.05, roughness: 0.1, 
+                transmission: 0.9, ior: 1.5, thickness: 0.1 
+            });
+            const glassPanel = new THREE.Mesh(new THREE.BoxGeometry(windowWidth, windowHeight, 0.05), glassMaterial);
+            grupo.add(glassPanel);
+            
+            // 2. Marco
+            const frameMat = new THREE.MeshStandardMaterial({ color: frameColor });
+
+            const frameH = new THREE.Mesh(new THREE.BoxGeometry(windowWidth + frameThickness * 2, frameThickness, 0.1), frameMat);
+            frameH.position.y = windowHeight / 2 + frameThickness / 2;
+            grupo.add(frameH.clone());
+            frameH.position.y = -windowHeight / 2 - frameThickness / 2;
+            grupo.add(frameH);
+
+            const frameV = new THREE.Mesh(new THREE.BoxGeometry(frameThickness, windowHeight, 0.1), frameMat);
+            frameV.position.x = windowWidth / 2 + frameThickness / 2;
+            grupo.add(frameV.clone());
+            frameV.position.x = -windowWidth / 2 - frameThickness / 2;
+            grupo.add(frameV);
+            
+            // 3. Separadores (Mullions)
+            if (hasMullions) {
+                const mullionThickness = 0.05;
+                
+                // Vertical Mullion (Centro)
+                const verticalMullion = new THREE.Mesh(new THREE.BoxGeometry(mullionThickness, windowHeight, 0.1), frameMat);
+                verticalMullion.position.z = 0.05;
+                grupo.add(verticalMullion);
+                
+                // Horizontal Mullion (Centro)
+                const horizontalMullion = new THREE.Mesh(new THREE.BoxGeometry(windowWidth, mullionThickness, 0.1), frameMat);
+                horizontalMullion.position.z = 0.05;
+                horizontalMullion.position.y = 0;
+                grupo.add(horizontalMullion);
+            }
+            
+            // 4. Cortinas
+            if (hasCurtains) {
+                const curtainMaterial = new THREE.MeshStandardMaterial({ 
+                    color: 0xffffff, 
+                    roughness: 0.8, 
+                    metalness: 0.0,
+                    side: THREE.DoubleSide 
+                });
+                
+                const curtainPanelWidth = windowWidth / 2 + 0.5;
+                const curtainPanelHeight = windowHeight + 0.5; 
+                
+                const curtainGeometry = new THREE.PlaneGeometry(curtainPanelWidth, curtainPanelHeight, 10, 10);
+                const positionAttribute = curtainGeometry.attributes.position;
+                
+                for (let i = 0; i < positionAttribute.count; i++) {
+                    const x = positionAttribute.getX(i);
+                    // Pliegues más profundos (Amplitud 0.15, Frecuencia 5)
+                    const z = Math.sin(x * 5) * 0.15; 
+                    positionAttribute.setZ(i, z);
+                }
+                curtainGeometry.computeVertexNormals(); 
+
+                const curtainLeft = new THREE.Mesh(curtainGeometry, curtainMaterial);
+                curtainLeft.rotation.y = Math.PI / 2; 
+                curtainLeft.position.set(-windowWidth / 2 - frameThickness, 0, 0.05);
+                grupo.add(curtainLeft);
+
+                const curtainRight = new THREE.Mesh(curtainGeometry, curtainMaterial);
+                curtainRight.rotation.y = -Math.PI / 2;
+                curtainRight.position.set(windowWidth / 2 + frameThickness, 0, 0.05);
+                grupo.add(curtainRight);
+
+                // Barra de la cortina con remates
+                const rodLength = windowWidth + frameThickness * 2 + 0.5;
+                const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, rodLength, 16), rodMat);
+                rod.rotation.z = Math.PI / 2;
+                rod.position.set(0, windowHeight / 2 + frameThickness * 3, 0.08);
+                grupo.add(rod);
+                
+                const finial = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 16), rodMat);
+                finial.position.set(rodLength / 2, rod.position.y, 0.08);
+                grupo.add(finial.clone());
+                finial.position.set(-rodLength / 2, rod.position.y, 0.08);
+                grupo.add(finial);
+            }
+
+            grupo.position.y = roomHeight / 2 + 1; 
+            return grupo;
+        }
+        
+        // Ventana Frontal (Grande): SIN cortinas, CON separadores.
+        const ventanaFront = crearVentana(6, 4, false, true); 
+        ventanaFront.position.set(0, roomHeight / 2 + 1, roomDepth / 2 - 0.1); 
+        classroomGroup.add(ventanaFront); 
+        
+        // Ventana Lateral : CON cortinas, SIN separadores.
+        const ventanaLateral = crearVentana(4, 3, true, false); 
+        ventanaLateral.position.set(-roomWidth / 2 + 0.1, 6, 0); 
+        ventanaLateral.rotation.y = Math.PI / 2;
+        classroomGroup.add(ventanaLateral);
+        
+        // --- Puerta --- 
+        function crearPuerta() {
+            const grupo = new THREE.Group();
+            const doorMaterial = new THREE.MeshStandardMaterial({ color: 0xA0522D, roughness: 0.7, metalness: 0.01 }); 
+            const doorWidth = 2;
+            const doorHeight = 4; 
+
+            const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(doorWidth, doorHeight, 0.05), doorMaterial);
+            doorMesh.position.set(0, doorHeight / 2, 0); 
+            doorMesh.castShadow = true;
+            grupo.add(doorMesh);
+            
+            const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.2, 16), new THREE.MeshStandardMaterial({ color: 0xFFD700, metalness: 0.9, roughness: 0.2 }));
+            handle.rotation.z = Math.PI / 2;
+            handle.position.set(doorWidth / 2 - 0.1, doorHeight * 0.6, 0.08);
+            grupo.add(handle);
+
+            return grupo;
+        }
+        
+        const puerta = crearPuerta();
+        puerta.position.set(-roomWidth / 2 + 0.1, 0, roomDepth / 2 - 5); 
+        puerta.rotation.y = Math.PI / 2;
+        classroomGroup.add(puerta);
+
+        // --- Armario ---
+        function crearEstanteDetallado() {
+            const grupo = new THREE.Group();
+            const woodMat = new THREE.MeshStandardMaterial({ color: 0x5E4839, roughness: 0.7, metalness: 0.05 });
+            
+            // Cuerpo del armario
+            const body = new THREE.Mesh(new THREE.BoxGeometry(3, 4, 1), woodMat);
+            body.position.y = 2;
+            body.castShadow = true;
+            grupo.add(body);
+            
+            // Estantes
+            const shelfMat = new THREE.MeshStandardMaterial({ color: 0x7a6350, roughness: 0.7 });
+            const shelf1 = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.05, 0.9), shelfMat);
+            shelf1.position.set(0, 3, 0);
+            grupo.add(shelf1);
+            
+            const shelf2 = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.05, 0.9), shelfMat);
+            shelf2.position.set(0, 1.5, 0);
+            grupo.add(shelf2);
+
+            // Libros en el estante superior
+            const bookMat1 = new THREE.MeshStandardMaterial({ color: 0xaa2222, roughness: 0.8 });
+            const bookMat2 = new THREE.MeshStandardMaterial({ color: 0x22aa22, roughness: 0.8 });
+            const bookMat3 = new THREE.MeshStandardMaterial({ color: 0x2222aa, roughness: 0.8 });
+            
+            // Pila de libros 1
+            let bookHeight = 0.9;
+            for(let i=0; i<4; i++){
+                const book = new THREE.Mesh(new THREE.BoxGeometry(0.2, bookHeight - i * 0.05, 0.7), i % 2 === 0 ? bookMat1 : bookMat3);
+                book.position.set(1.1 - i * 0.2, 3 + (bookHeight - i * 0.05) / 2, 0.4);
+                grupo.add(book);
+            }
+            
+            // Libros acostados
+            const flatBook = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.1, 0.6), bookMat2);
+            flatBook.position.set(-1.0, 3.05 + 0.05, 0.4);
+            grupo.add(flatBook);
+            
+            // Globo Terráqueo con Soporte
+            const globeMat = new THREE.MeshStandardMaterial({ color: 0x4169E1, roughness: 0.4, metalness: 0.1 });
+            const globe = new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 32), globeMat);
+            globe.position.set(0, 3.4, 0.45);
+            grupo.add(globe);
+
+            const standMat = new THREE.MeshStandardMaterial({ color: 0xAAAAAA, metalness: 0.9, roughness: 0.2 });
+            const standRod = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 8), standMat);
+            standRod.position.set(0, 3.2, 0.45);
+            grupo.add(standRod);
+            
+            return grupo;
+        }
+        
+        const estante = crearEstanteDetallado();
+        estante.position.set(roomWidth / 2 - 3, 0, -roomDepth / 2 + 0.5); 
+        classroomGroup.add(estante);
+
+        // --- Cesto de Basura --- 
+        function crearCestoBasura() {
+            const trashCanGroup = new THREE.Group();
+            const metalMat = new THREE.MeshStandardMaterial({ color: 0x444444, metalness: 0.8, roughness: 0.5 });
+            
+            const base = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.4, 0.8, 16), metalMat);
+            base.position.y = 0.4;
+            trashCanGroup.add(base);
+            
+            return trashCanGroup;
+        }
+
+        const cestoBasura = crearCestoBasura();
+        cestoBasura.position.set(-roomWidth / 2 + 1, 0, -roomDepth / 2 + 1);
+        classroomGroup.add(cestoBasura);
+
+
+        // ---------------------------------
+        // ANIMACIÓN 3D Y ROTACIÓN CONTROLADA
+        // ---------------------------------
+
+        // Rotaciones objetivo para cada sección (en radianes)
+        const rotations = [
+            { rotY: 0 },                        // 0: Institución (Vista frontal a la pizarra)
+            { rotY: -Math.PI * 0.1 },           // 1: Oferta Académica (Ligeramente hacia la derecha de la pizarra)
+            { rotY: -Math.PI / 2 },             // 2: Noticias (Vista hacia la nueva ventana lateral)
+            { rotY: Math.PI / 2 },              // 3: Galería (Vista hacia la pared del Horario)
+            { rotY: Math.PI }                   // 4: Contacto (Vista hacia la ventana frontal)
+        ];
+        
+        let targetRotationY = 0;
+        const rotationSpeed = 0.05; 
+
+        function update3DRotation() {
+            // Aplicar interpolación lineal (LERP) para una transición suave
+            classroomGroup.rotation.y += (targetRotationY - classroomGroup.rotation.y) * rotationSpeed;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            controls.update(); 
+            update3DRotation(); 
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Responsive
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        // ---------------------------------
+        // LÓGICA DEL CARRUSEL DE CONTENIDO
+        // ---------------------------------
+        const slides = document.querySelectorAll('.slide');
+        let currentSlide = 0;
+        const intervalTime = 25000; 
+        let autoSlideInterval;
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                if (i === index) {
+                    slide.classList.add('active');
+                    slide.scrollTop = 0; 
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+            
+            // Control de la clase 'active' para los enlaces del menú
+            // Se ajusta el selector para que solo afecte a los enlaces con 'data-index' (los de control de slide)
+            document.querySelectorAll('#simple-menu nav a[data-index]').forEach((link) => {
+                const linkIndex = parseInt(link.getAttribute('data-index'));
+                
+                if (linkIndex === index) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+            
+            // CONECTAR EL CARRUSEL CON LA ROTACIÓN 3D
+            targetRotationY = rotations[index].rotY;
+            currentSlide = index;
+
+            // Reiniciar el contador del intervalo 
+            resetInterval();
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        }
+        
+        function resetInterval() {
+            clearInterval(autoSlideInterval);
+            autoSlideInterval = setInterval(nextSlide, intervalTime);
+        }
+        
+        // Manejar navegación de menú (click) para cambiar slide y rotación inmediatamente
+        document.querySelectorAll('#simple-menu nav a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                //  VERIFICACIÓN DE REDIRECCIÓN
+                if (e.currentTarget.getAttribute('href') === 'mal.html') {
+                    // Si es "Inicio", permite la acción por defecto (redirección)
+                    return; 
+                }
+                
+                // Si es un enlace interno, previene la navegación y ejecuta la lógica del carrusel
+                e.preventDefault(); 
+                
+                const targetIndex = parseInt(e.currentTarget.getAttribute('data-index'));
+                if (!isNaN(targetIndex)) {
+                    showSlide(targetIndex);
+                }
+            });
+        });
+
+        // Iniciar el carrusel
+        showSlide(currentSlide);
+        autoSlideInterval = setInterval(nextSlide, intervalTime);
+    </script>
+</body>
+</html>
